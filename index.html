@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>กระดานภาพสัตว์ &amp; สิ่งของมีเสียงและภาพเคลื่อนไหว</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="panel app-header no-print">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="brand-badge">Animal &amp; Object Board</span>
+          <h1>กระดานภาพสัตว์ &amp; สิ่งของมีเสียงและภาพเคลื่อนไหว</h1>
+        </div>
+        <p>คลิกที่รูปเพื่อฟังเสียง + ชมภาพเคลื่อนไหว 1–3 วิ • บันทึกเป็นหน้าๆ • แชร์ไฟล์ให้เพื่อนเปิดเล่นต่อได้</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-quiz" class="btn btn-secondary" onclick="window.AnimalBoard.toggleQuizMode()">
+          <span>🎯</span>
+          <span id="btn-quiz-label">เกมทายเสียง</span>
+        </button>
+        <button class="btn btn-primary" onclick="window.AnimalBoard.openAddModal()">
+          <span>＋</span>
+          <span>เพิ่มภาพ / การ์ด</span>
+        </button>
+        <button class="btn" onclick="window.AnimalBoard.openShareModal()">
+          <span>🔗</span>
+          <span>บันทึก / แชร์เพื่อน</span>
+        </button>
+        <button class="btn" onclick="window.print()">
+          <span>🖨️</span>
+          <span>พิมพ์ / PDF</span>
+        </button>
+        <button id="btn-theme" class="btn btn-sm" onclick="window.AnimalBoard.toggleTheme()" title="สลับโหมดสว่าง/มืด">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Tabs Bar -->
+    <section class="panel pages-bar no-print">
+      <div id="page-tabs" class="page-tabs"></div>
+      <div class="page-actions">
+        <button class="btn btn-sm btn-dashed" onclick="window.AnimalBoard.addNewPage()">＋ เพิ่มหน้าใหม่</button>
+        <button class="btn btn-sm" onclick="window.AnimalBoard.renameCurrentPage()">✏️ เปลี่ยนชื่อหน้า</button>
+        <button class="btn btn-sm" onclick="window.AnimalBoard.deleteCurrentPage()">🗑️ ลบหน้านี้</button>
+      </div>
+    </section>
+
+    <!-- Controls Toolbar -->
+    <section class="panel toolbar no-print">
+      <div class="control-group">
+        <div class="control-label">สไตล์การแสดงผล</div>
+        <div class="seg-control">
+          <button class="seg-btn style-btn" data-style="classic" onclick="window.AnimalBoard.setStyle('classic')">ป้ายเหลือง</button>
+          <button class="seg-btn style-btn" data-style="modern" onclick="window.AnimalBoard.setStyle('modern')">การ์ด 3D</button>
+          <button class="seg-btn style-btn" data-style="focus" onclick="window.AnimalBoard.setStyle('focus')">ทีละภาพ</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">จำนวนคอลัมน์ (ตาราง)</div>
+        <div class="seg-control">
+          <button class="seg-btn col-btn" data-col="4" onclick="window.AnimalBoard.setCols(4)">4 ช่อง</button>
+          <button class="seg-btn col-btn" data-col="3" onclick="window.AnimalBoard.setCols(3)">3 ช่อง</button>
+          <button class="seg-btn col-btn" data-col="2" onclick="window.AnimalBoard.setCols(2)">2 ช่อง</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span>เวลาเคลื่อนไหว</span>
+          <span id="dur-label" style="color:var(--primary);font-family:monospace;">2.0 วินาที</span>
+        </div>
+        <div class="range-row">
+          <span>1วิ</span>
+          <input id="dur-slider" type="range" min="1" max="3" step="0.5" value="2" oninput="window.AnimalBoard.setDuration(this.value)" />
+          <span>3วิ</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">ตัวเลือกเสริม</div>
+        <div class="toggles-row">
+          <label class="chip-toggle">
+            <input id="toggle-bilingual" type="checkbox" checked onchange="window.AnimalBoard.toggleBilingual(this.checked)" />
+            <span>2 ภาษา</span>
+          </label>
+          <label class="chip-toggle">
+            <input id="toggle-tts" type="checkbox" checked onchange="window.AnimalBoard.toggleSpeakWord(this.checked)" />
+            <span>อ่านชื่อ</span>
+          </label>
+          <label class="chip-toggle">
+            <input id="toggle-edit" type="checkbox" onchange="window.AnimalBoard.toggleEditMode(this.checked)" />
+            <span>แก้ไข/ลบ</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Banner -->
+    <section id="quiz-banner" class="panel quiz-banner no-print hidden">
+      <div class="quiz-info">
+        <div class="quiz-icon">🔊</div>
+        <div>
+          <div id="quiz-prompt" style="font-size:14px;font-weight:800;">ฟังเสียงดีๆ นะ... ภาพไหนร้องแบบนี้?</div>
+          <div id="quiz-score" style="font-size:12px;color:var(--muted);">คะแนน: 0 ดาว ⭐</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="window.AnimalBoard.playQuizQuestion()">🔁 ฟังเสียงโจทย์</button>
+        <button class="btn btn-secondary btn-sm" onclick="window.AnimalBoard.nextQuizQuestion()">ข้อถัดไป ➜</button>
+      </div>
+    </section>
+
+    <!-- Main Board -->
+    <main id="board-wrapper" class="panel board-wrapper">
+      <div class="board-header">
+        <div class="board-title-row">
+          <h2 id="board-title">หน้า 1: สัตว์เลี้ยงและสัตว์ป่า</h2>
+          <span id="board-count" class="count-pill">12 ภาพ</span>
+        </div>
+        <div id="now-playing" class="now-playing">คลิกที่ภาพเพื่อเล่นเสียงและเคลื่อนไหว (วางภาพด้วย Ctrl+V ได้เลย)</div>
+      </div>
+      <div id="board-content"></div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">บันทึกเรียบร้อย</span>
+  </div>
+
+  <!-- Add / Edit Card Modal -->
+  <div id="card-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="card-modal-title">เพิ่มภาพสัตว์ / สิ่งของลงหน้านี้</h3>
+        <button class="btn btn-sm" onclick="window.AnimalBoard.closeAddModal()">✕</button>
+      </div>
+
+      <div id="modal-tab-strip" class="tab-strip">
+        <button class="modal-tab active" data-tab="library" onclick="window.AnimalBoard.switchModalTab('library')">📚 คลังภาพในเว็บ</button>
+        <button class="modal-tab" data-tab="upload" onclick="window.AnimalBoard.switchModalTab('upload')">🖼️ อัปโหลด / Ctrl+V</button>
+        <button class="modal-tab" data-tab="splitter" onclick="window.AnimalBoard.switchModalTab('splitter')">✂️ ตัดแบ่งภาพตาราง</button>
+        <button class="modal-tab" data-tab="ai" onclick="window.AnimalBoard.switchModalTab('ai')">✨ เจนภาพด้วย AI</button>
+      </div>
+
+      <!-- Tab 1: Built-in Library -->
+      <div id="tab-library" class="modal-pane" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="form-grid">
+          <div class="field">
+            <label>ค้นหาภาพในคลัง</label>
+            <input id="lib-search" class="input" type="text" placeholder="พิมพ์ชื่อ เช่น ช้าง, เป็ด, รถ..." oninput="window.AnimalBoard.renderLibrary()" />
+          </div>
+          <div class="field">
+            <label>หมวดหมู่</label>
+            <select id="lib-cat" class="select" onchange="window.AnimalBoard.renderLibrary()">
+              <option value="all">ทั้งหมด</option>
+              <option value="animal">สัตว์ (Animals)</option>
+              <option value="object">สิ่งของ &amp; ผลไม้ (Objects)</option>
+            </select>
+          </div>
+        </div>
+        <div id="library-grid" class="library-grid"></div>
+      </div>
+
+      <!-- Tab 2: Upload / Paste / Edit -->
+      <form id="tab-upload" class="modal-pane hidden" style="display:flex;flex-direction:column;gap:12px;" onsubmit="window.AnimalBoard.submitCardForm(event)">
+        <div class="dropzone" onclick="document.getElementById('card-file-input').click()">
+          <img id="card-preview-img" class="preview-thumb hidden" alt="ตัวอย่างภาพ" />
+          <div id="card-drop-hint" style="font-size:13px;font-weight:700;">คลิกเลือกรูปภาพ หรือกด Ctrl+V เพื่อวางภาพจาก Clipboard</div>
+          <div style="font-size:12px;color:var(--muted);">รองรับ PNG, JPG, WebP, GIF, SVG</div>
+          <input id="card-file-input" type="file" accept="image/*" class="hidden" onchange="window.AnimalBoard.handleSingleImageFile(this.files[0])" />
+        </div>
+
+        <label class="chip-toggle" style="width:fit-content;">
+          <input id="card-auto-cutout" type="checkbox" checked />
+          <span>ตัดพื้นหลังสีขาวอัตโนมัติ (ทำให้ภาพพื้นขาวเนียนขึ้น)</span>
+        </label>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>ชื่อภาษาไทย *</label>
+            <input id="card-th" class="input" type="text" placeholder="เช่น ช้าง" required />
+          </div>
+          <div class="field">
+            <label>ภาษาอังกฤษ (ไม่บังคับ)</label>
+            <input id="card-en" class="input" type="text" placeholder="เช่น Elephant" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>ท่าเคลื่อนไหว (1–3 วิ)</label>
+            <select id="card-anim" class="select">
+              <option value="anim-bounce">กระโดดเด้งดึ๋ง (Bounce)</option>
+              <option value="anim-wiggle">ส่ายดุ๊กดิ๊ก (Wiggle)</option>
+              <option value="anim-flap">กระพือ / ลอยตัว (Flap)</option>
+              <option value="anim-slither">เลื้อย / โยกซ้ายขวา (Slither)</option>
+              <option value="anim-stomp">กระทืบเท้า (Stomp)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>สีพื้นหลังการ์ด (โหมด 3D)</label>
+            <select id="card-color" class="select">
+              <option value="#FEF3C7">เหลืองพาสเทล</option>
+              <option value="#FFEDD5">ส้มพีชพาสเทล</option>
+              <option value="#DCFCE7">เขียวมินต์พาสเทล</option>
+              <option value="#DBEAFE">ฟ้าพาสเทล</option>
+              <option value="#FCE7F3">ชมพูพาสเทล</option>
+              <option value="#F3E8FF">ม่วงลาเวนเดอร์</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>เสียงสัตว์จริง / เสียงประกอบ</label>
+            <select id="card-sound" class="select">
+              <option value="dog">🐶 เสียงสุนัขเห่า (เสียงจริง)</option>
+              <option value="cat">🐱 เสียงแมวเหมียว (เสียงจริง)</option>
+              <option value="bear">🐻 เสียงหมี (เสียงจริง)</option>
+              <option value="buffalo">🐃 เสียงควาย/จามรี (เสียงจริง)</option>
+              <option value="cow">🐮 เสียงวัวร้องมอ (เสียงจริง)</option>
+              <option value="bat">🦇 เสียงค้างคาว (เสียงจริง)</option>
+              <option value="goat">🐐 เสียงแพะ (เสียงจริง)</option>
+              <option value="camel">🐪 เสียงอูฐ (เสียงจริง)</option>
+              <option value="deer">🦌 เสียงกวาง/กวางมูส (เสียงจริง)</option>
+              <option value="rhino">🦏 เสียงแรด (ทุ้มหนัก)</option>
+              <option value="sheep">🐑 เสียงแกะ/อัลปากา (เสียงจริง)</option>
+              <option value="horse">🐴 เสียงม้า/ม้าลาย (เสียงจริง)</option>
+              <option value="wolf">🐺 เสียงหมาป่าหอน (เสียงจริง)</option>
+              <option value="pig">🐷 เสียงหมู (เสียงจริง)</option>
+              <option value="lion">🦁 เสียงสิงโตคำราม (เสียงจริง)</option>
+              <option value="tiger">🐯 เสียงเสือคำราม (เสียงจริง)</option>
+              <option value="elephant">🐘 เสียงช้าง (เสียงจริง)</option>
+              <option value="rooster">🐓 เสียงไก่ตัวผู้ขัน (เสียงจริง)</option>
+              <option value="chicken">🐔 เสียงไก่ (เสียงจริง)</option>
+              <option value="turkey">🦃 เสียงไก่งวง (เสียงจริง)</option>
+              <option value="duck">🦆 เสียงเป็ด/หงส์ (เสียงจริง)</option>
+              <option value="owl">🦉 เสียงนกฮูก (เสียงจริง)</option>
+              <option value="bird">🐦 เสียงนก/นกพิราบ/นกแก้ว (เสียงจริง)</option>
+              <option value="crow">🐦‍⬛ เสียงอีกา</option>
+              <option value="hawk">🦅 เสียงเหยี่ยว</option>
+              <option value="bee">🐝 เสียงผึ้งหึ่ง (เสียงจริง)</option>
+              <option value="frog">🐸 เสียงกบ (เสียงจริง)</option>
+              <option value="whale">🐋 เสียงวาฬ</option>
+              <option value="mouse">🐭 เสียงหนูจี๊ด</option>
+              <option value="ape">🦍 เสียงลิง</option>
+              <option value="hyena">🐺 เสียงไฮยีนา</option>
+              <option value="hippo">🦛 เสียงฮิปโป</option>
+              <option value="crocodile">🐊 เสียงจระเข้/มังกรโคโมโด</option>
+              <option value="dinosaur">🦖 เสียงไดโนเสาร์</option>
+              <option value="snake">🐍 เสียงงูขู่ฟ่อ</option>
+              <option value="car">🚗 เสียงแตรรถ</option>
+              <option value="chime">🔔 เสียงกระดิ่งสิ่งของ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>หรืออัปโหลดเสียงจริง (MP3/WAV) / อัดเสียง</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm" onclick="document.getElementById('card-audio-input').click()">📁 ไฟล์เสียง</button>
+              <button type="button" id="btn-record-audio" class="btn btn-sm" onclick="window.AnimalBoard.toggleMicRecording()">🎙️ อัดเสียง</button>
+              <button type="button" id="btn-clear-audio" class="btn btn-sm hidden" onclick="window.AnimalBoard.clearCustomAudio()">✕ ล้างเสียง</button>
+              <input id="card-audio-input" type="file" accept="audio/*" class="hidden" onchange="window.AnimalBoard.handleCustomAudioFile(this.files[0])" />
+            </div>
+            <span id="audio-status" style="font-size:11px;color:var(--muted);">ใช้เสียงจำลองที่เลือก</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="window.AnimalBoard.closeAddModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">💾 บันทึกการ์ด</button>
+        </div>
+      </form>
+
+      <!-- Tab 3: Smart Grid Splitter -->
+      <div id="tab-splitter" class="modal-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="info-box">
+          นำภาพตารางที่มีสัตว์หลายตัวในรูปเดียว (เช่น ตาราง 4×3) มาอัปโหลด แล้วกดตัดแบ่งเป็นหลายการ์ดลงในหน้านี้ได้ในคลิกเดียว
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>อัปโหลดภาพตาราง</label>
+            <input id="split-file" class="input" type="file" accept="image/*" onchange="window.AnimalBoard.loadSplitterImage(this.files[0])" />
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>จำนวนแถว (Rows)</label>
+              <input id="split-rows" class="input" type="number" min="1" max="8" value="3" oninput="window.AnimalBoard.updateSplitterGrid()" />
+            </div>
+            <div class="field">
+              <label>จำนวนคอลัมน์ (Cols)</label>
+              <input id="split-cols" class="input" type="number" min="1" max="8" value="4" oninput="window.AnimalBoard.updateSplitterGrid()" />
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>รายชื่อไทยคั่นด้วยลูกน้ำ (ไม่บังคับ — จะตั้งชื่อตามลำดับช่อง)</label>
+          <input id="split-names" class="input" type="text" placeholder="เช่น หมา, แมว, หมี, ควาย, วัว, ค้างคาว..." />
+        </div>
+        <label class="chip-toggle" style="width:fit-content;">
+          <input id="split-cutout" type="checkbox" checked />
+          <span>ตัดพื้นหลังสีขาวแต่ละช่องอัตโนมัติ</span>
+        </label>
+        <div id="splitter-preview-container" style="text-align:center;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="window.AnimalBoard.runSplitter()">✂️ ตัดแบ่งภาพลงหน้านี้</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Optional AI Image Generation (BYOK) -->
+      <div id="tab-ai" class="modal-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="info-box">
+          <strong>โหมดปลอดภัยสำหรับ GitHub Pages:</strong> กรอก Gemini API Key ของคุณเอง (เก็บไว้เฉพาะในเบราว์เซอร์เครื่องคุณเท่านั้น ไม่ถูกอัปโหลดขึ้น GitHub) จากนั้นพิมพ์ชื่อสัตว์หรือสิ่งของเพื่อเจนภาพสไตล์การ์ตูน 3D เหมือนหน้าแรก
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Gemini API Key (เก็บในเบราว์เซอร์ของคุณ)</label>
+            <input id="ai-api-key" class="input" type="password" placeholder="AIza..." onchange="window.AnimalBoard.saveGeminiKey(this.value)" />
+          </div>
+          <div class="field">
+            <label>โมเดลสร้างภาพ</label>
+            <select id="ai-model" class="select">
+              <option value="gemini-2.5-flash-image">gemini-2.5-flash-image (แนะนำ/เร็ว)</option>
+              <option value="gemini-3.1-flash-image-preview">gemini-3.1-flash-image-preview</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>ชื่อภาษาไทย *</label>
+            <input id="ai-name-th" class="input" type="text" placeholder="เช่น เพนกวิน" />
+          </div>
+          <div class="field">
+            <label>ภาษาอังกฤษ (ช่วยให้ AI แม่นขึ้น)</label>
+            <input id="ai-name-en" class="input" type="text" placeholder="เช่น Penguin" />
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="ai-status" style="font-size:12px;color:var(--muted);">พร้อมสร้างภาพจากชื่อการ์ด</span>
+          <button type="button" id="btn-ai-gen" class="btn btn-primary" onclick="window.AnimalBoard.generateWithAI()">✨ เจนภาพ &amp; เพิ่มลงหน้านี้</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share / Backup / GitHub Modal -->
+  <div id="share-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>💾 บันทึก &amp; แชร์กระดานภาพให้เพื่อน</h3>
+        <button class="btn btn-sm" onclick="window.AnimalBoard.closeShareModal()">✕</button>
+      </div>
+      <div class="info-box">
+        ข้อมูลที่คุณแก้ไขจะถูกบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้ (IndexedDB) หากต้องการส่งหน้าที่สร้างใหม่ให้เพื่อนเปิดเล่นบนเว็บเดียวกัน สามารถส่งออกเป็นไฟล์ <code>.json</code> แล้วให้เพื่อนกด <strong>นำเข้าไฟล์</strong> ได้เลย
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" onclick="window.AnimalBoard.exportProjectJson()">
+          📤 ส่งออกทั้งหมดเป็นไฟล์แชร์เพื่อน (.json)
+        </button>
+        <button class="btn" onclick="document.getElementById('import-json-input').click()">
+          📥 นำเข้าไฟล์กระดานภาพจากเพื่อน (.json)
+        </button>
+        <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" onchange="window.AnimalBoard.importProjectJson(this.files[0])" />
+        <button class="btn btn-secondary" onclick="window.AnimalBoard.resetToDefaults()">
+          🔄 รีเซ็ตกลับเป็นหน้าเริ่มต้นของเว็บ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/library.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/image-tools.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
